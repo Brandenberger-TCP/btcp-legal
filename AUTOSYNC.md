@@ -24,6 +24,9 @@ The list of open **draft** pull requests on GitHub is the open/pending items boa
 2. **Commit and push as you go.** You do not have to finish first. Unfinished work is expected on a branch.
 3. **Keep one pull request per branch.** If none exists, open it as a draft with labels `auto-sync` and `wip`:
    `gh pr create --draft --label auto-sync,wip --title "WIP: <what>" --body "<what and why>"`.
+   **If your tool cannot add labels or open drafts** (Codex, ChatGPT, a web UI): put `[auto-sync]` in the PR title,
+   or name the branch `codex/...` or `claude/...`; the job adopts it. Open it as a draft if you can; if you can
+   only open a normal PR, open it only when the work is done (a normal PR means "ready").
 4. **Mark it ready when the work is done:** `gh pr ready <number>`. Use judgment: "done" means a coherent piece
    is complete and safe for other threads to build on, not that the whole project is finished. Mark it ready
    also whenever Mason says so ("merge it", "I'm done", "ship it"). Do not ask Mason to merge it himself.
@@ -42,6 +45,7 @@ On Mason's Mac, `repo-autosync.sh` runs every 5 minutes over every repository in
 | A branch folder has uncommitted changes untouched for 10 minutes | Commits them as `WIP autosave` and pushes |
 | Edits were made directly in the `main` folder | Snapshots them to branch `autosave/main-<computer>` (folder untouched), draft PR |
 | A pushed branch is ahead of `main` and has no PR | Opens a draft PR labelled `auto-sync`, `wip` |
+| A new PR titled `[auto-sync]` or on a `codex/`/`claude/` branch | Adds the `auto-sync` label (adopts it) |
 | A PR labelled `auto-sync` is marked ready | Merges it to `main` (merge commit, revertible) |
 | ...and it touches a held path (§4) | Labels it `needs-mason`, notifies Mason, does not merge |
 | `main` on GitHub moved | Fast-forwards the local `main` folder |
@@ -52,8 +56,10 @@ On Mason's Mac, `repo-autosync.sh` runs every 5 minutes over every repository in
 Every Monday Mason gets one email listing draft PRs idle 7+ days and PRs waiting on him. Nothing is ever
 deleted automatically.
 
-**Working somewhere the job does not run** (a cloud session, another computer, ChatGPT): do §2 yourself (commit,
-push, draft PR, `gh pr ready` when done). The job will merge ready PRs the next time it runs on Mason's Mac.
+**Working somewhere the job does not run** (Codex, a cloud session, another computer): do §2 yourself (commit,
+push, PR as in §2.3, mark ready when done). The job merges it the next time it runs on Mason's Mac.
+**ChatGPT chat (not Codex) usually cannot push to GitHub.** It can read this file; for changes, use Codex or
+Claude, or give the change to one of them.
 
 ## 4. Held paths: the only things Mason merges
 
