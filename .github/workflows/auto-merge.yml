@@ -1,0 +1,34 @@
+# Merges finished AI work from the cloud when .autosync.conf on main says merger=cloud. Otherwise it only reports.
+# pull_request_target always runs main's copy of this file, so a pull request can't change its own merge rules.
+name: auto-merge
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:          # by hand
+  schedule:
+    - cron: "41 */3 * * *"    # more often here: the clock only watches this repository and can't start its jobs
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+  statuses: read
+concurrency:                  # one at a time; every run looks at every open pull request, so a skipped run loses nothing
+  group: auto-merge
+  cancel-in-progress: false
+# No alarm step: the Vercel clock looks at this repository and reports work that isn't getting merged.
+jobs:
+  auto-merge:
+    if: ${{ !github.event.pull_request.draft }}   # a draft costs no minutes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Check and merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/workflows/automerge.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash           # bash here stops on a failure inside the pipe
